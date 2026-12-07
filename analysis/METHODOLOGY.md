@@ -81,4 +81,4 @@ Tariff: Delhi non-domestic, ₹8.50/kVAh and ₹250/kVA/month. This is the FY202
 - Comfort is protected by rule (minimum fan speed, occupied hours untouched by after-hours scheduling), not measured: the data set has no indoor temperatures.
 
 ## AI assistance
-This analysis was prepared with help from Claude (Anthropic), which wrote and ran the analysis code under the team's direction. All inputs are public data sets listed above; every number here was computed from them in recorded runs.
+Claude in writing the code under the team's direction. All inputs are public data sets listed above and every number here was computed from them in recorded runs.

@@ -40,4 +40,4 @@ I-BLEND and COMBED (IIIT-Delhi, open data) · Open-Meteo historical weather · D
 
 ## AI assistance
 
-Claude (Anthropic) was used to help write code, run the analysis and draft documentation, under the team's direction. All results were computed from the public datasets listed above.
+Claude Anthropic was used to help write code under the team's direction. All results were computed from the public datasets listed above.
