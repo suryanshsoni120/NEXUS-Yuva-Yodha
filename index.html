@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS · Tower A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: a working building-operations app a facility manager would open each morning; calm, confident, numbers first.
+   IDEA: the NEXUS control app for Tower A, frozen at 14:30 on a hot May weekday, with comment pins that explain each part.
+   PICTURE: the live load curve against Delhi's time-of-day bands, and a phone that receives the approval request.
+   COLOUR and TYPE: the pitch deck's palette (forest #0E1F1A, NEXUS green #1F9D6B, mint, amber peak, blue off-peak, violet Tier 1); Manrope.
+   LAYOUT: dark sidebar, top bar, cards; bottom tab bar and stacked cards under 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#F2F6F3,#0B1512);--card:light-dark(#fff,#13211C);--ink:light-dark(#0E1F1A,#E4ECE7);--mut:light-dark(#5D6B64,#9AAAA2);--line:light-dark(#D9DFDA,#24352E);--soft:light-dark(#EAF3EE,#182A23);--g:#1F9D6B;--mint:#7FD1A6;--side:#0E1F1A;--amb:#E3A33B;--ambs:light-dark(#FBEBD0,#3A2C14);--blu:#2F7FA3;--blus:light-dark(#DCEBF3,#13283A);--vio:#6C5BA8;--red:#D2553F;--base:light-dark(#9AA5A0,#6E7C76)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{fill:var(--mut);font:11.5px Manrope,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,var(--side) 232px,transparent 232px)}
+.side{background:var(--side);color:#E4ECE7;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{font-size:26px;font-weight:800;letter-spacing:.02em;padding:0 10px 16px}.logo b{color:var(--mint)}
+.side button{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:10px;padding:11px 12px;color:#B9C8C0;font-weight:600;text-align:left;min-height:44px}
+.side button svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.side button[aria-current=page]{background:#1A332A;color:#fff}
+.side button .bd{margin-left:auto;background:var(--amb);color:#0E1F1A;border-radius:99px;font-size:12px;padding:0 7px;font-weight:800}
+.side .foot{margin-top:auto;font-size:12.5px;color:#8FA399;padding:10px}
+.main{padding:0 clamp(14px,2.4vw,28px) 90px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:16px 0 14px}
+.bar h1{font-size:22px;font-weight:800}
+.bar .sub{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.chip.amb{background:var(--ambs);border-color:transparent;color:light-dark(#8A5A0C,#F0C477)}
+.chip.sim{color:var(--mut);font-weight:600}
+.roleline{font-size:13px;color:var(--g);font-weight:700;margin-top:2px;max-width:70ch}
+.rolechip select{font:inherit;font-weight:800;border:0;background:transparent;color:var(--ink);margin-left:4px;min-height:28px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--side);color:#E4ECE7;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:min(520px,calc(100vw - 24px))}
+@media(max-width:860px){.toast{bottom:84px}}
+.tourbtn{background:var(--g);color:#fff;border:0;border-radius:99px;padding:9px 16px;font-weight:800;min-height:40px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);background:none}.bar{position:static}.side{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;padding:6px;z-index:20;justify-content:space-around}
+ .logo,.side .foot{display:none}.side button{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;flex:1;align-items:center}.side button .bd{position:absolute;margin:0 0 0 22px}}
+</style>
+<div class="app">
+<nav class="side" id="side" aria-label="Sections">
+  <div class="logo">NEXUS<b>.</b></div>
+</nav>
+<div class="main">
+<header class="bar">
+  <div><h1 id="vtitle">Overview</h1><div class="sub">Tower A · Grade-A office · Delhi NCR · 10,000 m² · 11 kV</div><div class="roleline" id="roleLine"></div></div>
+  <div class="chips"><span class="chip sim">Simulated building · May weekday</span><span class="chip" id="clockChip">14:30</span><span class="chip amb" id="todChip">Peak tariff +20%</span><label class="chip rolechip" id="roleChip" for="role">View as <select id="role"><option value="fm">Facility manager</option><option value="tech">Maintenance technician</option><option value="exec">Energy head / CFO</option><option value="admin">Admin · IT</option></select></label><button class="tourbtn" id="tourBtn">▶ Take the tour</button></div>
+</header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative}
+.card h2{font-size:17px;font-weight:800;margin-bottom:4px}
+.card .cap{font-size:13px;color:var(--mut);margin:0 0 10px}
+.grid{display:grid;gap:14px;align-items:start}
+.g-main{grid-template-columns:minmax(0,1fr) 340px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi small{display:block;color:var(--mut);font-size:12.5px;font-weight:600}
+.kpi b{display:block;font-size:clamp(20px,2vw,26px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;margin:2px 0}
+.kpi span{font-size:12.5px;color:var(--mut)}
+.up{color:var(--g)!important}.dn{color:var(--red)!important}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin-top:8px}
+.key i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+input[type=range]{width:100%;accent-color:var(--g);height:28px}
+.alert{border-radius:14px;padding:14px;background:var(--soft);margin-bottom:10px}
+.alert .h{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;color:var(--g);text-transform:uppercase;letter-spacing:.04em}
+.alert p{margin:6px 0 10px;font-size:14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;font-weight:800;min-height:44px}
+.btn.g{background:var(--g);border-color:var(--g);color:#fff}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13.5px}
+.log{font-size:13px;color:var(--mut)}.log div{padding:6px 0;border-top:1px solid var(--line)}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.g-main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* comment pins */
+.hs{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;border:0;background:var(--amb);color:#0E1F1A;font-weight:800;font-size:14px;z-index:2;box-shadow:0 0 0 0 rgba(227,163,59,.6);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(227,163,59,0)}100%{box-shadow:0 0 0 0 rgba(227,163,59,0)}}
+.pop{position:fixed;z-index:50;width:min(360px,calc(100vw - 24px));background:var(--side);color:#E4ECE7;border-radius:14px;padding:14px 16px;box-shadow:0 18px 40px rgba(0,0,0,.3);font-size:14px}
+.pop .st{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mint)}
+.pop h3{font-size:16px;margin:4px 0 6px;color:#fff}
+.pop p{margin:0 0 10px}
+.pop .row{display:flex;gap:8px;justify-content:flex-end}
+.pop .btn{background:transparent;color:#E4ECE7;border-color:#3A5247;min-height:38px;padding:6px 12px}
+.pop .btn.g{background:var(--g);border-color:var(--g);color:#fff}
+.spot{outline:3px solid var(--amb);outline-offset:4px;border-radius:16px}
+</style>
+<section id="v-overview" class="view">
+  <div class="kpis" id="kpis" data-hs="kpis" style="position:relative"></div>
+  <div class="grid g-main">
+    <div class="card" id="chartCard" data-hs="chart">
+      <h2>Building load today</h2>
+      <p class="cap">15-minute load. Drag the slider to move through the day.</p>
+      <div class="fig"><svg id="dayChart" role="img" aria-label="Building load across the day"></svg></div>
+      <input type="range" id="time" min="0" max="95" value="58" aria-label="Time of day">
+      <div class="key"><span><i style="background:var(--base);height:3px"></i>Fixed schedule</span><span><i style="background:var(--g);height:3px"></i>With approved NEXUS actions</span><span><i style="background:var(--ambs)"></i>Peak tariff +20%</span><span><i style="background:var(--blus)"></i>Off-peak −20%</span></div>
+    </div>
+    <div class="card" id="copilotCard" data-hs="copilot">
+      <h2>Copilot</h2>
+      <p class="cap">What NEXUS sees right now.</p>
+      <div id="feed"></div>
+      <h3 style="font-size:14px;margin:14px 0 4px">Approval log</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.g-zone{grid-template-columns:minmax(0,1fr) 320px}
+.zmap{display:grid;grid-template-columns:64px repeat(20,minmax(0,1fr));gap:4px;align-items:center}
+.zmap .fl{font-size:12.5px;font-weight:700;color:var(--mut)}
+.z{aspect-ratio:1;border-radius:5px;border:0;padding:0;min-height:0}
+.tier{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.tier b{font-size:12px;border-radius:6px;padding:2px 8px;color:#fff;align-self:start}
+.rule{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:8px 0;border-top:1px solid var(--line)}
+.rule span:last-child{color:var(--mut);text-align:right}
+@media(max-width:1100px){.g-zone{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.zmap{grid-template-columns:44px repeat(10,minmax(0,1fr))}}
+</style>
+<section id="v-zones" class="view" hidden>
+  <div class="grid g-zone">
+    <div class="card" id="zmapCard" data-hs="zones"><h2>Zone map at <span id="ztime"></span></h2><p class="cap">Each square is a room-sized zone of about 100 m². Tap one for its readings.</p><div class="zmap" id="zmap"></div><div class="key" id="zkey"></div></div>
+    <div class="card" id="guard" data-hs="guard"><h2>Safety tiers and guardrails</h2><p class="cap">Hard limits, not targets.</p>
+      <div class="tier"><b style="background:var(--vio)">Tier 1</b><span><strong>Critical</strong> · server room, ICU, operating theatres. Monitored only, never curtailed.</span></div>
+      <div class="tier"><b style="background:var(--g)">Tier 2</b><span><strong>Semi-critical</strong> · occupied offices, lobbies. Optimised only while every limit holds.</span></div>
+      <div class="tier"><b style="background:var(--blu)">Tier 3</b><span><strong>Flexible</strong> · empty zones, EV charging, water heating. Set back, shifted or shed.</span></div>
+      <div class="rule"><span>Adaptive comfort band</span><span>IMAC, CEPT · 22–26 °C here</span></div>
+      <div class="rule"><span>CO₂</span><span>≤ outdoor + 500 ppm · ISHRAE Class B</span></div>
+      <div class="rule"><span>Operating room</span><span>20–24 °C, 20 ACH · ASHRAE 170</span></div>
+      <p class="cap" style="margin-top:10px">If a live reading breaks a limit, NEXUS cancels the action and restores the zone’s normal schedule.</p></div>
+  </div>
+</section>
+
+<style>
+.act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.act h3{font-size:15.5px;font-weight:800}
+.act .m{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--mut);margin-top:4px}
+.loop{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.loop span{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--soft);color:var(--mut)}
+.loop span.d{background:var(--g);color:#fff}.loop span.n{background:var(--amb);color:#0E1F1A}
+.tag{font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;color:#fff;margin-left:6px;vertical-align:2px}
+@media(max-width:600px){.act{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-actions" class="view" hidden><div class="grid g-zone">
+  <div class="card" id="actList" data-hs="actions"><h2>Recommended actions</h2><p class="cap">Ranked by rupees saved today. Each one has already been predicted, optimised and simulated; approving is your step.</p><div id="acts"></div></div>
+  <div class="card" id="rulesCard" data-hs="rules"><h2>Who approves what</h2><p class="cap">Set by the facility manager. Every decision is logged and can be rolled back.</p><div id="rules"></div></div>
+</div></section>
+
+<style>
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-size:12px;color:var(--mut);font-weight:700;border-bottom:1px solid var(--line);padding:8px 6px}
+table.t td{padding:10px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.t td.n{text-align:right;white-space:nowrap}
+.pill{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.pill.ok{background:var(--soft);color:var(--g)}.pill.bad{background:light-dark(#F8E1DC,#3D2420);color:var(--red)}
+</style>
+<section id="v-equipment" class="view" hidden>
+  <div class="card" id="eqCard" data-hs="equip"><h2>Air-handling units</h2><p class="cap">Each unit’s power today against what it should draw for this weather and occupancy.</p><div style="overflow-x:auto"><table class="t" id="eqT"></table></div></div>
+</section>
+
+<style>
+.hero{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.hero div{background:var(--side);color:#E4ECE7;border-radius:16px;padding:16px}
+.hero b{display:block;font-size:clamp(26px,3vw,38px);font-weight:800;color:var(--mint);white-space:nowrap}
+.hero small{color:#A9BDB3;font-size:13px}
+.g-imp{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:28px 0 30px;position:relative}
+.stars div{height:30px;border-radius:4px;font-size:12px;font-weight:800;display:grid;place-items:center;color:#fff}
+.mk{position:absolute;top:-24px;font-size:12px;font-weight:800;transform:translateX(-50%);white-space:nowrap}
+.mk::after{content:"";position:absolute;left:50%;top:18px;width:2px;height:40px;background:currentColor}
+.pb div{display:grid;grid-template-columns:170px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:13.5px;margin:10px 0}
+.pb i{height:20px;border-radius:5px;background:var(--g);display:block}
+@media(max-width:1000px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.g-imp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.pb div{grid-template-columns:110px minmax(0,1fr) 56px}}
+</style>
+<style>
+.arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:6px 0 4px}
+.arch div{background:var(--soft);border-radius:12px;padding:12px;font-size:13.5px;position:relative}
+.arch div b{display:block;font-size:14.5px;margin-bottom:3px}
+.arch div.ai{background:var(--side);color:#E4ECE7}.arch div.ai b{color:var(--mint)}
+.arch div:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--g);font-weight:800}
+.rw{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mut);margin-top:10px}
+.rw b{color:var(--ink)}
+.g-data{grid-template-columns:minmax(0,1fr) 360px;margin-top:14px}
+.ld div{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13.5px;margin:7px 0}
+.ld i{display:block;height:14px;border-radius:4px;background:var(--g)}
+.ld span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.anom div{font-size:13.5px;padding:8px 0;border-top:1px solid var(--line)}
+@media(max-width:1100px){.arch{grid-template-columns:repeat(2,minmax(0,1fr))}.arch div::after{display:none}.g-data{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.arch{grid-template-columns:minmax(0,1fr)}.ld div{grid-template-columns:110px minmax(0,1fr) 56px}}
+</style>
+<section id="v-data" class="view" hidden>
+  <div class="card" id="archCard" data-hs="arch"><h2>How data reaches NEXUS, and how NEXUS acts</h2><p class="cap">The AI never talks to equipment directly.</p>
+    <div class="arch">
+      <div><b>1 · Equipment</b>Meters (kW, kVAh, PF), BMS points, temperature, CO₂ and occupancy sensors</div>
+      <div><b>2 · Edge gateway</b>On site. Reads BACnet, Modbus and MQTT every 1–15 min; keeps data if the internet drops</div>
+      <div><b>3 · Data platform</b>Encrypted, hosted in India. Every point tagged to its equipment (Brick / Haystack)</div>
+      <div class="ai"><b>4 · NEXUS AI</b>Forecast and optimise models; hard-coded guardrails; copilot that only explains</div>
+      <div><b>5 · BMS write-back</b>After approval, setpoints go out through the BMS, only to allow-listed points within limits</div>
+    </div>
+    <div class="rw"><span><b>Reads:</b> stages 1 → 4</span><span><b>Writes:</b> stage 4 → 5 → 1, approved actions only</span><span><b>Occupancy:</b> counts only, no phone IDs (DPDP Act 2023)</span></div></div>
+  <div class="grid g-data">
+    <div class="card" id="srcCard" data-hs="sources"><h2>Data sources and health</h2><p class="cap">What the gateway reads, how often, and whether it is arriving. Values are simulated for Tower A.</p><div style="overflow-x:auto"><table class="t" id="srcT"></table></div></div>
+    <div class="card" id="loadCard" data-hs="load"><h2>Where the load goes at <span id="ldTime"></span></h2><p class="cap">From sub-meters and BMS run status, by equipment.</p><div class="ld" id="ld"></div><h3 style="font-size:14px;margin:14px 0 2px">Data checks</h3><div class="anom" id="anom"></div></div>
+  </div>
+</section>
+
+<section id="v-impact" class="view" hidden>
+  <div class="hero" id="impHero" data-hs="impact"></div>
+  <div class="grid g-imp">
+    <div class="card" id="beeCard" data-hs="bee"><h2>BEE star rating</h2><p class="cap">Medium office, composite climate zone. EPI in kWh/m²/yr; lower is better.</p><div class="stars" id="stars"></div><p class="cap">Today 180: no star. With NEXUS 156.5: 1 star.</p></div>
+    <div class="card" id="pbCard"><h2>Business case</h2><p class="cap">Net benefit ₹21.9 lakh a year after the ₹4.2 lakh subscription (₹3.50/m²/month).</p><div class="pb" id="pb"></div><p class="cap">Base case of the NEXUS savings model. Upside case: 24.9% less energy, ₹52 lakh a year.</p></div>
+  </div>
+</section>
+
+<style>
+.g-proof{grid-template-columns:minmax(0,1fr) 320px}
+.stat{padding:12px 0;border-top:1px solid var(--line)}.stat b{font-size:24px;font-weight:800;display:block}.stat span{font-size:13px;color:var(--mut)}
+@media(max-width:1100px){.g-proof{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-proof" class="view" hidden>
+  <div class="grid g-proof">
+    <div class="card" id="proofCard" data-hs="proof"><h2>Measure: does the saving hold up on a real building?</h2><p class="cap">IIIT-Delhi Academic block, I-BLEND meter data. NEXUS learnt the building from 2016 alone, then predicted 2017. One week of September 2017 shown.</p>
+      <div class="fig" style="min-height:280px"><svg id="weekChart" role="img" aria-label="Metered and predicted load, one week"></svg></div>
+      <div class="key"><span><i style="background:var(--base);height:3px"></i>Real meter reading</span><span><i style="background:var(--g);height:3px"></i>NEXUS baseline, trained on 2016 only</span></div></div>
+    <div class="card"><h2>Results on 2017</h2>
+      <div class="stat"><b class="up">21%</b><span>hourly prediction error; ASHRAE Guideline 14 allows 30%</span></div>
+      <div class="stat"><b class="up">12.6% · ₹3.33 lakh</b><span>bill saving from the NEXUS levers, priced at today’s Delhi tariff (range 9.7–15.7%)</span></div>
+      <div class="stat"><b>5 hours</b><span>meter clock error from July to November 2017, caught by comparing power with Wi-Fi occupancy</span></div></div>
+  </div>
+</section>
+</div></div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(6,14,11,.55);z-index:40;display:grid;place-items:center;padding:16px}
+.phone{width:min(380px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border-radius:36px;border:10px solid #0E1F1A;padding:14px 16px 18px;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.phone .notch{width:110px;height:6px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+.phone .phd{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:700;margin-bottom:8px}
+.phone h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.why{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;margin:8px 0}
+.why b{font-size:11.5px;color:var(--g);letter-spacing:.05em;text-transform:uppercase}
+.sim3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.sim3 div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.sim3 b{display:block;font-size:18px;font-weight:800;white-space:nowrap}.sim3 small{font-size:11.5px;color:var(--mut)}
+.phone .btn{width:100%;margin-top:8px}
+</style>
+<div class="ov" id="ov" hidden><div class="phone" id="sheet" role="dialog" aria-modal="true" aria-label="Approval request"></div></div>
+<div class="pop" id="pop" hidden role="dialog" aria-live="polite"></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const IN=new Intl.NumberFormat('en-IN',{maximumFractionDigits:0});
+const rs=v=>'₹'+IN.format(Math.round(v));
+const hh=t=>{const m=t*15;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+
+// ---------- tariff and simulated building ----------
+const PF=0.95,RATE=8.5*0.97,MULT=1.16*1.05;
+const tod=t=>{const h=t/4;if((h>=14&&h<17)||h>=22||h<1)return 1.2;if(h>=4&&h<10)return 0.8;return 1};
+const rsk=t=>RATE/PF*MULT*tod(t);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const T=96,r=rng(20261003),Z=[];
+for(let f=0;f<5;f++)for(let z=0;z<20;z++){let tier=2,used=r()<0.8;if(f===2&&z>=10)used=false;if(f===0&&z===0){tier=1;used=true}
+ Z.push({id:`${f+1}-${String(z+1).padStart(2,'0')}`,f,tier,used,arrive:8.75+r()*1.25,leave:17+r()*2,pk:0.55+r()*0.45,lunch:0.5+r()*0.3,seed:r()})}
+const ppl=(zn,t)=>{if(zn.tier===1||!zn.used)return 0;const h=t/4;if(h<zn.arrive||h>=zn.leave)return 0;let p=zn.pk*8;if(h>=13&&h<14)p*=zn.lunch;return Math.max(0,Math.round(p*(0.85+0.3*Math.abs(Math.sin((t+zn.seed*50)*0.7)))))};
+const tout=t=>33+8*Math.sin(Math.PI*(t/4-9)/12);
+function sim(a){
+ const mtn=a.maint||{},Ls=new Array(T).fill(0),Ps=new Array(T).fill(0),Fs=new Array(T).fill(0),tot=new Array(T).fill(0),ahu=[0,1,2,3,4].map(()=>new Array(T).fill(0)),exp=[0,1,2,3,4].map(()=>new Array(T).fill(0)),zs=[];let occ=0,ok=0;
+ for(let t=0;t<T;t++){const h=t/4,To=tout(t);let H=0,L=0,P=0;const row=[];
+  for(const zn of Z){const p=ppl(zn,t);let hv=0,li=0,st='closed',temp=null;
+   if(zn.tier===1){hv=8;st='t1';temp=21}
+   else if(h>=8&&h<20){let hz=0.75+0.095*(To-23)+0.05*p,set=23;const mt=!!mtn[zn.f],e=p===0,pre=zn.used&&h>=zn.arrive-0.5&&h<zn.arrive;
+    if(a.setback&&e&&!pre&&!mt){hz*=zn.used?0.6:0.55;st='setback';set=27}else st=mt?'maint':e?'waste':'occ';
+    if(a.shift&&zn.used&&!mt){if(h>=8&&h<10)hz*=1.12;if(h>=17&&h<18&&!e){hz*=0.94;set=24}if(h>=14&&h<17&&!e){hz*=0.9;set=24.5}}
+    const x=hz;if(zn.f===2&&!a.ahu)hz*=1.27;ahu[zn.f][t]+=hz;exp[zn.f][t]+=x;hv=hz;temp=set;
+    li=(a.setback&&e&&!mt)?0.05:0.4*((a.setback&&!e&&!mt&&h>=11&&h<16)?0.85:1);
+    if(!e){occ++;if(set<=26&&set>=22)ok++}}
+   H+=hv;L+=li;P+=0.3+0.1*p;row.push({st,p,temp,co2:p?420+p*55:null})}
+  let ev=(h>=13&&h<17)?40:0,wh=(h>=14&&h<16)?15:0;if(a.shift){ev=(h>=18&&h<22)?40:0;wh=(h>=7&&h<9)?15:0}
+  Ls[t]=L;Ps[t]=P;Fs[t]=ev+wh;tot[t]=H+L+P+ev+wh+15;zs.push(row)}
+ const kwh=tot.reduce((x,y)=>x+y,0)/4,cost=tot.reduce((x,v,t)=>x+v/4*rsk(t),0),peak=Math.max(...tot.slice(56,68));
+ return{tot,kwh,cost,peak,comfort:occ?ok/occ:1,ahu,exp,zs,Ls,Ps,Fs}}
+const BASE=sim({});let NX=BASE;
+const S={view:'overview',t:58,appr:{},log:[],tour:-1,role:'fm',maint:{},auto:false};
+const recalc=()=>{NX=sim({...S.appr,maint:S.maint})};
+const emptyAt=t=>Z.filter(z=>z.tier!==1&&ppl(z,t)===0).length;
+
+// ---------- real data: IIIT-Delhi Academic block, 4–10 Sep 2017, model trained on 2016 ----------
+const WA=[23.0,22.7,23.1,22.9,22.7,22.7,19.9,21.3,52.2,62.7,68.3,71.4,72.9,72.4,72.4,73.7,73.0,71.9,52.7,41.3,35.6,29.8,26.0,26.9,27.4,25.3,24.2,22.2,21.2,21.3,19.0,17.4,48.8,59.1,66.6,70.7,71.7,72.8,72.1,74.7,74.2,70.1,42.4,37.0,31.7,29.3,28.3,26.3,25.3,22.7,22.3,21.5,21.3,20.7,16.5,17.8,42.9,61.6,65.9,70.6,70.3,67.9,71.2,72.5,72.5,69.8,41.8,36.8,33.7,30.4,27.6,26.6,26.7,24.7,22.0,21.5,21.5,21.4,18.9,16.7,37.1,59.1,67.0,70.7,71.8,71.8,73.1,73.8,73.8,64.9,44.3,42.6,35.2,26.9,23.9,24.7,24.9,23.9,22.1,21.2,21.3,21.1,18.8,18.7,41.2,59.2,65.7,69.5,70.4,71.0,72.1,74.5,75.3,73.7,67.2,40.4,36.1,33.5,29.4,28.1,25.2,23.9,23.7,22.4,22.3,22.0,19.8,18.5,34.7,42.0,46.3,50.8,51.4,52.3,52.5,53.5,54.2,50.4,37.0,30.4,29.5,30.0,26.8,24.8,24.9,23.6,21.9,22.1,21.4,21.3,19.1,16.6,25.9,29.0,32.0,34.4,35.6,35.2,36.4,39.9,41.7,39.9,35.5,26.1,26.3,23.9,23.6,24.5];
+const WP=[24.7,23.9,22.7,22.0,21.5,20.6,17.8,21.8,45.3,56.3,62.2,64.5,64.6,63.3,63.6,63.2,62.1,57.2,43.5,40.2,29.4,28.5,27.3,26.2,25.1,24.2,23.0,22.1,21.7,20.3,17.4,21.4,45.0,55.5,61.4,63.1,64.4,63.3,63.2,63.4,62.1,56.1,43.3,40.0,29.2,28.2,27.5,26.6,25.4,24.4,23.2,22.3,21.9,20.6,17.7,21.8,46.1,55.8,61.1,63.1,63.6,62.4,62.6,62.5,61.0,55.8,43.3,39.7,29.0,27.9,27.0,26.2,25.1,24.2,22.6,21.7,21.2,19.9,16.8,20.6,42.3,52.8,59.8,62.3,63.0,58.7,61.4,56.8,58.8,55.5,42.7,40.2,28.4,27.5,26.6,25.8,24.8,24.0,22.8,21.9,21.5,20.3,17.3,21.2,46.1,57.4,63.0,65.3,64.9,63.5,62.3,62.5,61.3,56.3,43.3,40.2,28.5,27.4,26.6,25.7,23.5,22.7,21.8,21.2,20.9,19.8,17.1,17.2,20.5,24.4,27.6,29.2,29.2,28.5,28.6,28.9,28.0,26.8,25.8,26.0,25.4,24.9,24.4,24.0,24.0,23.1,22.2,21.7,21.3,20.1,17.6,18.2,21.6,25.4,27.8,28.6,28.6,27.8,28.1,28.3,27.7,27.1,26.2,26.7,26.6,25.1,25.3,24.4];
+
+// ---------- navigation ----------
+const ICON={overview:'<path d="M3 13h4v8H3zM10 3h4v18h-4zM17 9h4v12h-4z"/>',zones:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',actions:'<path d="M5 12l4 4L19 6"/>',equipment:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>',impact:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',proof:'<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'};
+const VIEWS=[['overview','Overview'],['zones','Zones'],['actions','Actions'],['equipment','Equipment'],['data','Data & devices'],['impact','Annual impact'],['proof','Proof']];
+ICON.data='<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>';
+const ROLES={fm:{n:'Facility manager',home:'overview',views:['overview','zones','actions','equipment','data','impact','proof'],d:'Runs the building day to day. Approves Tier 2 and Tier 3 actions and sets the guardrails.'},
+ tech:{n:'Maintenance technician',home:'equipment',views:['equipment','zones','actions','data'],d:'Sees equipment health and tickets. Approves repairs and switches maintenance mode.'},
+ exec:{n:'Energy head / CFO',home:'impact',views:['impact','overview','proof'],d:'Read-only view of savings, bills and verification. Approves DISCOM demand-response events.'},
+ admin:{n:'Admin · IT',home:'data',views:['data','overview'],d:'Manages connections, users and data health. Cannot control the building.'}};
+const can=k=>k==='ahu'?S.role==='tech'||S.role==='fm':S.role==='fm';
+const who=k=>k==='ahu'?'a maintenance technician’s':'the facility manager’s';
+$('side').insertAdjacentHTML('beforeend',VIEWS.map(([k,n])=>`<button data-v="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${n}${k==='actions'?'<span class="bd" id="badge"></span>':''}</button>`).join('')+'<div class="foot" id="foot"></div>');
+
+// ---------- comment pins ----------
+const HS={
+ chart:['Live load vs baseline','The grey line is the building on fixed schedules. Green is the same day with the actions you approve. Amber bands are Delhi’s +20% peak hours (14:00–17:00 and 22:00–01:00, May–Sept); blue is the −20% off-peak window. The dashed line is the 360 kW peak target.'],
+ copilot:['The AI copilot','NEXUS watches meters, occupancy, weather and the tariff. When it detects waste it says what it found in plain language and points to the fix. The copilot only explains; a person approves every change.'],
+ kpis:['Today at a glance','Load now, the 14:00–17:00 peak against the 360 kW target, energy and cost today, and the share of occupied rooms inside comfort limits.'],
+ zones:['Detect and diagnose, zone by zone','Red squares are empty but still cooled to 23 °C: that is the waste. After you approve the set-back they turn blue (27 °C, lights to safety level) and restart 30 minutes before people usually arrive.'],
+ guard:['Comfort and safety are hard limits','Every action is checked against these before it reaches you. Tier 1 rooms are never curtailed. If a live reading breaks a limit, NEXUS cancels the action and restores the zone’s schedule.'],
+ actions:['The nine-stage loop','Observe → Detect → Diagnose → Predict → Optimise → Simulate are done by NEXUS (green). Approve is yours (amber). Act and Measure follow once you say yes. Tap Review to see the request as it arrives on your phone.'],
+ equip:['Fault detection','Each air-handling unit is compared with what it should draw for the weather and occupancy. Floor 3 runs 27% high while its zones are mostly empty, which points to a stuck damper or a dirty filter.'],
+ impact:['A full year for this tower','Base case of the NEXUS savings model for a 10,000 m² Delhi office. A hot May weekday like today saves more (about 14%) than the annual average.'],
+ bee:['BEE star rating','The building’s energy use per m² falls from 180 to 156.5 kWh, which moves it from no star to 1 star on BEE’s scale for medium offices in the composite zone.'],
+ arch:['From equipment to AI and back','Reads flow left to right: equipment → gateway → data platform → NEXUS. Writes flow back only through the BMS, only after approval, and only to points on an allow-list within set limits. The language-model copilot explains; it cannot issue commands.'],
+ sources:['Data health','Each source shows its protocol, how often it reports and how complete the last 24 hours are. Silent sensors are flagged, and NEXUS will not act on a zone it cannot see.'],
+ load:['Which equipment is drawing the load','Every meter and BMS point is tagged to its equipment, so NEXUS can rank loads live. Red means a unit is drawing more than its model expects for this weather and occupancy.'],
+ rules:['Approval rules','Approval follows the safety tier. Standing rules let the facility manager pre-approve low-risk Tier 3 actions; they are off by default and every use is logged.'],
+ proof:['How NEXUS proves savings','After go-live NEXUS compares the real meter with a baseline model of the building, as IPMVP asks. We tested that on two years of real data from a Delhi building: the model trained on 2016 predicted 2017 within ASHRAE limits.']};
+function pins(sec){sec.querySelectorAll('[data-hs]').forEach(el=>{if(el.querySelector(':scope>.hs'))return;el.insertAdjacentHTML('beforeend',`<button class="hs" data-pin="${el.dataset.hs}" aria-label="What is this?">?</button>`)})}
+
+// ---------- popover (pins and tour) ----------
+let spotEl=null;
+function pop(anchor,html){
+ const p=$('pop');p.innerHTML=html;p.hidden=false;
+ if(spotEl)spotEl.classList.remove('spot');spotEl=anchor;if(anchor)anchor.classList.add('spot');
+ const place=()=>{const r=anchor?anchor.getBoundingClientRect():null,w=p.offsetWidth,h=p.offsetHeight,W=innerWidth,H=innerHeight;let x,y;
+  if(!r||W<700){x=(W-w)/2;y=H-h-(W<860?78:16)}
+  else if(r.width>W*0.4){x=W-w-20;y=H-h-20}
+  else if(r.right+w+20<W){x=r.right+14;y=Math.min(Math.max(r.top,80),H-h-12)}
+  else if(r.left-w-20>0){x=r.left-w-14;y=Math.min(Math.max(r.top,80),H-h-12)}
+  else{x=Math.min(Math.max(r.left,12),W-w-12);y=r.bottom+h+20<H?r.bottom+12:Math.max(12,r.top-h-12)}
+  p.style.left=x+'px';p.style.top=y+'px'};
+ if(anchor){const r=anchor.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)anchor.scrollIntoView({block:'center'})}
+ requestAnimationFrame(place)}
+function unpop(){$('pop').hidden=true;if(spotEl)spotEl.classList.remove('spot');spotEl=null}
+
+// ---------- charts ----------
+const obs=[];
+function mount(id,draw){const s=$(id);const o=new ResizeObserver(()=>draw(s));o.observe(s);obs.push(o);draw(s)}
+function dayChart(s){
+ const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:40,r:10,t:14,b:24},iw=W-m.l-m.r,ih=H-m.t-m.b,ym=520,nr=W<520;
+ const x=t=>m.l+t/T*iw,y=v=>m.t+ih-v/ym*ih;let o='';
+ for(const[a,b,c]of[[0,1,'ambs'],[4,10,'blus'],[14,17,'ambs'],[22,24,'ambs']])o+=`<rect x="${x(a*4)}" y="${m.t}" width="${x(b*4)-x(a*4)}" height="${ih}" fill="var(--${c})"/>`;
+ for(let v=0;v<=500;v+=100)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ o+=`<text x="${m.l-6}" y="${m.t-3}" text-anchor="end">kW</text>`;
+ for(let h=0;h<=24;h+=nr?6:3)o+=`<text x="${x(h*4)}" y="${H-5}" text-anchor="${h===24?'end':h===0?'start':'middle'}">${String(h).padStart(2,'0')}:00</text>`;
+ const p=a=>a.map((v,t)=>`${t?'L':'M'}${x(t+.5).toFixed(1)},${y(v).toFixed(1)}`).join('');
+ const any=Object.keys(S.appr).length;
+ o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(360)}" y2="${y(360)}" stroke="var(--red)" stroke-dasharray="5 4"/><text x="${x(1.5)}" y="${y(360)-6}" style="fill:var(--red)">360 kW peak target</text>`;
+ if(any)o+=`<path d="${p(NX.tot)}L${x(T-.5)},${y(0)}L${x(.5)},${y(0)}Z" fill="var(--g)" opacity=".12"/>`;
+ o+=`<path d="${p(BASE.tot)}" fill="none" stroke="var(--base)" stroke-width="${any?1.6:2.6}"/>`;
+ if(any)o+=`<path d="${p(NX.tot)}" fill="none" stroke="var(--g)" stroke-width="2.8"/>`;
+ const cur=NX.tot[S.t];o+=`<line x1="${x(S.t+.5)}" x2="${x(S.t+.5)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-opacity=".5"/><circle cx="${x(S.t+.5)}" cy="${y(cur)}" r="5" fill="var(--ink)"/><text x="${x(S.t+.5)+(S.t>80?-8:8)}" y="${y(cur)-10}" text-anchor="${S.t>80?'end':'start'}" style="fill:var(--ink);font-weight:800">${Math.round(cur)} kW</text>`;
+ s.innerHTML=o}
+function weekChart(s){
+ const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:34,r:10,t:14,b:24},iw=W-m.l-m.r,ih=H-m.t-m.b,n=WA.length,x=i=>m.l+i/(n-1)*iw,y=v=>m.t+ih-v/90*ih;let o='';
+ for(let v=0;v<=80;v+=20)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ o+=`<text x="${m.l-6}" y="${m.t-3}" text-anchor="end">kW</text>`;
+ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach((d,i)=>o+=`<text x="${x(i*24+12)}" y="${H-5}" text-anchor="middle">${d}</text>`);
+ const p=a=>a.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+ s.innerHTML=o+`<path d="${p(WA)}" fill="none" stroke="var(--base)" stroke-width="2.2"/><path d="${p(WP)}" fill="none" stroke="var(--g)" stroke-width="2.2" stroke-dasharray="6 4"/>`}
+function spark(a,e){const w=150,h=34,mx=Math.max(...a,...e,1),x=i=>i/(a.length-1)*w,y=v=>h-2-v/mx*(h-4),p=q=>q.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+ return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><path d="${p(e)}" fill="none" stroke="var(--base)" stroke-dasharray="3 2"/><path d="${p(a)}" fill="none" stroke="var(--g)" stroke-width="2"/></svg>`}
+
+// ---------- actions ----------
+const ACTS=[
+ {k:'setback',tier:['Tier 3','var(--blu)'],t:'Set back empty zones and stop cooling unused floors',
+  why:()=>`${emptyAt(S.t)} of 99 office zones are empty at ${hh(S.t)}, including all of Floor 3 zones 11–20, yet they are cooled to 23 °C with lights on. Setting them back to 27 °C and dropping lights to safety level cuts load now. Each zone restarts 30 minutes before its usual arrival, so nobody walks into a warm room.`},
+ {k:'shift',tier:['Tier 2 + 3','var(--g)'],t:'Pre-cool in the cheap morning; move EV charging and water heating out of the peak',
+  why:()=>`Outdoor temperature reaches ${tout(60).toFixed(0)} °C at 15:00, inside the +20% peak. Cooling harder from 08:00 to 10:00, when energy is 20% cheaper, stores cooling in the slab, so occupied rooms can sit at 24.5 °C in the afternoon, inside the 22–26 °C band. EV charging (40 kW) moves to 18:00–22:00 and water heating (15 kW) to 07:00–09:00.`},
+ {k:'ahu',tier:['Maintenance','var(--vio)'],t:'Raise a ticket: Floor 3 air-handling unit running 27% high',
+  why:()=>`Floor 3’s AHU has drawn 27% more than expected for this weather and occupancy all day while its zones were mostly empty. That pattern points to a stuck damper or a fouled filter rather than demand. Fixing it recovers the excess every day.`}];
+const LOOP=['Observe','Detect','Diagnose','Predict','Optimise','Simulate','Approve','Act','Measure'];
+function impact(k){const a={...S.appr,maint:S.maint};delete a[k];const A=sim(a),B=sim({...S.appr,[k]:true,maint:S.maint});return{rs:A.cost-B.cost,kw:A.peak-B.peak,kwh:A.kwh-B.kwh,comfortBroken:Math.round((1-B.comfort)*1000)}}
+let IMP={};const calcImp=()=>{IMP={};for(const a of ACTS)IMP[a.k]=impact(a.k)};
+const loopHtml=on=>`<div class="loop">${LOOP.map((s,i)=>`<span class="${i<6||on?'d':i===6?'n':''}">${s}</span>`).join('')}</div>`;
+function sheet(k){
+ const a=ACTS.find(x=>x.k===k),i=IMP[k],on=!!S.appr[k];
+ $('sheet').innerHTML=`<div class="notch"></div><div class="phd"><span>NEXUS · Tower A</span><span>${hh(S.t)}</span></div>
+ <h3>${a.t}<span class="tag" style="background:${a.tier[1]}">${a.tier[0]}</span></h3>
+ <div class="why"><b>Copilot · why</b><br>${a.why()}</div>
+ <div class="sim3"><div><b class="up">${i.kw>0.5?'−'+Math.round(i.kw)+' kW':'—'}</b><small>at peak</small></div><div><b class="up">${rs(i.rs)}</b><small>saved today</small></div><div><b class="up">${i.comfortBroken}</b><small>comfort limits broken</small></div></div>
+ ${loopHtml(on)}
+ ${Object.keys(S.maint).length&&k!=='ahu'?`<p class="cap" style="margin:8px 0 0">Floor ${Object.keys(S.maint).map(f=>+f+1).join(', ')} is in maintenance mode and is left out of this action.</p>`:''}
+ ${!can(k)?`<button class="btn" disabled>Needs ${who(k)} approval</button>`:on?`<button class="btn" data-rb="${k}">↺ Roll back</button>`:`<button class="btn g" data-ap="${k}">Approve</button>`}
+ <button class="btn" data-close>Close</button>`;
+ $('ov').hidden=false}
+const closeSheet=()=>{$('ov').hidden=true};
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,3200)}
+function setAppr(k,on,by){if(on)S.appr[k]=true;else delete S.appr[k];const a=ACTS.find(x=>x.k===k);S.log.unshift(`${hh(S.t)} · ${on?'Approved':'Rolled back'} by ${by||ROLES[S.role].n}: ${a.t}`);recalc();calcImp();renderAll()}
+
+// ---------- views ----------
+function kpis(){const b=BASE,n=NX,t=S.t,any=Object.keys(S.appr).length;
+ const it=[['Load now',Math.round(n.tot[t])+' kW',any&&b.tot[t]-n.tot[t]>0.5?`−${Math.round(b.tot[t]-n.tot[t])} kW vs schedule`:'on fixed schedule',any?'up':''],
+  ['Peak, 14:00–17:00',Math.round(n.peak)+' kW',n.peak>360?`${Math.round(n.peak-360)} kW over the 360 target`:'under the 360 kW target',n.peak>360?'dn':'up'],
+  ['Energy today',IN.format(Math.round(n.kwh))+' kWh',any?`−${((1-n.kwh/b.kwh)*100).toFixed(1)}%`:'approve actions to save',any?'up':''],
+  ['Cost today',rs(n.cost),any?`${rs(b.cost-n.cost)} saved`:'incl. ToD, FPPAS, duty',any?'up':''],
+  ['Comfort',`${(n.comfort*100).toFixed(0)}%`,'occupied rooms in limits','up']];
+ $('kpis').innerHTML=it.map(([l,v,d,c])=>`<div class="kpi"><small>${l}</small><b>${v}</b><span class="${c}">${d}</span></div>`).join('');
+ const f=tod(t);$('todChip').textContent=f>1?'Peak tariff +20%':f<1?'Off-peak −20%':'Normal tariff';$('todChip').className='chip'+(f>1?' amb':'');$('clockChip').textContent='Thu 14 May · '+hh(t)}
+function feed(){const pend=ACTS.filter(a=>!S.appr[a.k]),n=pend.length;
+ $('feed').innerHTML=n?`<div class="alert" id="alert"><div class="h">● Detect · ${hh(S.t)}</div><p>${[!S.appr.setback?'Floor 3 zones 11–20 are empty but still cooled to 23 °C.':'',!S.appr.shift&&!S.appr.setback?`The building will hit <b>${Math.round(BASE.tot[60])} kW at 15:00</b>, inside the +20% peak.`:!S.appr.shift?'EV charging and water heating still run inside the +20% peak.':'',!S.appr.ahu?'The Floor 3 air handler is drawing 27% more than it should.':''].filter(Boolean).join(' ')}</p><button class="btn g sm" data-v="actions">Review ${n} action${n>1?'s':''}</button></div>`
+ :`<div class="alert"><div class="h">● Measure</div><p>All recommendations approved. Peak today ${Math.round(NX.peak)} kW. NEXUS keeps watching and will roll back any action if a comfort limit is threatened.</p></div>`;
+ $('log').innerHTML=S.log.length?S.log.slice(0,6).map(l=>`<div>${l}</div>`).join(''):'<div>No approvals yet.</div>';
+ $('badge').textContent=n||'';$('badge').hidden=!n}
+const ZC={occ:['var(--g)','Occupied, cooled'],waste:['var(--red)','Empty but fully cooled'],setback:['var(--blu)','Empty, set back'],t1:['var(--vio)','Tier 1, never curtailed'],maint:['repeating-linear-gradient(45deg,var(--amb) 0 3px,var(--card) 3px 7px)','Maintenance mode'],closed:['var(--line)','Outside hours']};
+function zones(){const t=S.t,row=NX.zs[t];$('ztime').textContent=hh(t);let o='';
+ for(let f=4;f>=0;f--){o+=`<div class="fl">Floor ${f+1}</div>`;for(let z=0;z<20;z++){const i=f*20+z,d=row[i];o+=`<button class="z" data-z="${i}" style="background:${ZC[d.st][0]}" aria-label="Zone ${Z[i].id}: ${ZC[d.st][1]}" title="Zone ${Z[i].id}"></button>`}}
+ $('zmap').innerHTML=o;$('zkey').innerHTML=Object.values(ZC).map(c=>`<span><i style="background:${c[0]}"></i>${c[1]}</span>`).join('')}
+function actions(){const sorted=[...ACTS].sort((a,b)=>IMP[b.k].rs-IMP[a.k].rs);
+ $('acts').innerHTML=sorted.map(a=>{const i=IMP[a.k],on=!!S.appr[a.k];return `<div class="act"><div><h3>${a.t}<span class="tag" style="background:${a.tier[1]}">${a.tier[0]}</span></h3>
+ <div class="m"><span><b style="color:var(--ink)">${rs(i.rs)}</b> today</span>${i.kw>0.5?`<span>−${Math.round(i.kw)} kW at peak</span>`:''}<span class="up">✓ 0 comfort limits broken</span>${on?'<span class="up">Approved</span>':''}</div>${loopHtml(on)}</div>
+ <button class="btn ${on?'':'g'}" data-open="${a.k}">${on?'View':'Review'}</button></div>`}).join('')}
+function equip(){const canM=S.role==='fm'||S.role==='tech';let o='<tr><th>Unit</th><th>Today vs expected</th><th style="text-align:right">kWh today</th><th style="text-align:right">Deviation</th><th>Status</th><th>Maintenance mode</th></tr>';
+ for(let f=0;f<5;f++){const a=NX.ahu[f],e=NX.exp[f],ka=a.reduce((x,y)=>x+y,0)/4,ke=e.reduce((x,y)=>x+y,0)/4,dv=ke?ka/ke-1:0;
+  o+=`<tr><td>Floor ${f+1} AHU</td><td>${spark(a.filter((_,i)=>i%2===0),e.filter((_,i)=>i%2===0))}</td><td class="n">${IN.format(Math.round(ka))}</td><td class="n">${dv>=0?'+':''}${(dv*100).toFixed(0)}%</td><td>${S.maint[f]?'<span class="pill" style="background:var(--ambs);color:light-dark(#8A5A0C,#F0C477)">In repair · alarms paused</span>':dv>0.1?'<span class="pill bad">Fault suspected</span>':f===2&&S.appr.ahu?'<span class="pill ok">Fix verified</span>':'<span class="pill ok">Normal</span>'}</td>
+  <td><button class="btn sm" data-mt="${f}" aria-pressed="${!!S.maint[f]}" ${canM?'':'disabled title="Technician or facility manager only"'}>${S.maint[f]?'On · end repair':'Off'}</button></td></tr>`}
+ $('eqT').innerHTML=o+'<tr><td colspan="6" style="color:var(--mut);font-size:13px">Green: actual. Dashed: expected for the weather and occupancy. Maintenance mode stops NEXUS sending commands to that floor, pauses its alarms and leaves the period out of savings measurement. Ending it runs a post-repair check.</td></tr>'}
+function impactView(){
+ $('impHero').innerHTML=[['13.1%','less energy · 235 MWh a year · EPI 180 → 156.5 kWh/m²'],['−20%','peak demand · 450 → 360 kW in the ToD peak'],['₹26.1 lakh','saved every year · 12.6% of a ₹2.08 crore bill'],['167 t','CO₂ avoided a year · comfort limits held 100%']].map(([b,s])=>`<div><b>${b}</b><small>${s}</small></div>`).join('');
+ const B=[['5★','<101','#1F9D6B'],['4★','<115.5','#4AAE7F'],['3★','<130','#7FC39A'],['2★','<144.5','#A9C9A4'],['1★','<159','#C9C58F'],['No star','≥159','#9AA5A0']],pos=e=>{const lo=86,hi=188;return(e-lo)/(hi-lo)*100};
+ $('stars').innerHTML=B.map(([s,r,c])=>`<div style="background:${c}" title="${s} ${r}">${s}</div>`).join('')+`<span class="mk" style="left:${pos(180)}%;color:var(--red)">Today 180</span><span class="mk" style="left:${pos(156.5)}%;color:var(--g)">NEXUS 156.5</span>`;
+ const mx=2.9;$('pb').innerHTML=[['With an existing BMS','₹18.5 lakh',18.5/21.9],['Without a BMS','₹53.4 lakh incl. controls',53.4/21.9]].map(([a,b,v],i)=>`<div><span>${a}<br><small style="color:var(--mut)">${b}</small></span><i style="width:${v/mx*100}%;${i?'background:var(--base)':''}"></i><span style="text-align:right;font-weight:800">${v.toFixed(1)} yrs</span></div>`).join('')}
+
+const SRC=[['Main incomer meter','Modbus TCP','1 min','100%','ok'],['Floor sub-meters (5)','Modbus RTU','1 min','99.8%','ok'],['AHU and chiller BMS points (48)','BACnet/IP','5 min','99.5%','ok'],['Zone temperature and CO₂ sensors (100)','MQTT','5 min','97%','warn'],['Occupancy (Wi-Fi counts)','MQTT','10 min','99.1%','ok'],['EV chargers and water heaters','OCPP / relay','1 min','100%','ok'],['Weather forecast','Web API','Hourly','100%','ok'],['DISCOM tariff calendar','Web API','Daily','100%','ok'],['Maintenance work orders (CMMS)','Web API','On change','100%','ok']];
+function dataView(){
+ $('srcT').innerHTML='<tr><th>Source</th><th>Protocol</th><th>Every</th><th style="text-align:right">Complete, 24 h</th><th>Status</th></tr>'+SRC.map(([a,b,c,d,e])=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td><td class="n">${d}</td><td>${e==='ok'?'<span class="pill ok">Live</span>':'<span class="pill" style="background:var(--ambs);color:light-dark(#8A5A0C,#F0C477)">3 offline</span>'}</td></tr>`).join('');
+ const t=S.t;$('ldTime').textContent=hh(t);
+ const rows=[0,1,2,3,4].map(f=>[`Floor ${f+1} AHU`,NX.ahu[f][t],f===2&&!S.appr.ahu&&NX.ahu[2][t]>NX.exp[2][t]*1.1]);
+ rows.push(['Lighting',NX.Ls[t]],['Plug loads',NX.Ps[t]],['EV + water heating',NX.Fs[t]],['Lifts, pumps, other',15],['Server room (Tier 1)',8]);
+ rows.sort((a,b)=>b[1]-a[1]);const mx=Math.max(...rows.map(r=>r[1]),1);
+ $('ld').innerHTML=rows.map(([n,v,fl])=>`<div><span>${n}${fl?' <b style="color:var(--red)">+27%</b>':''}</span><i style="width:${Math.max(1,v/mx*100)}%;${fl?'background:var(--red)':''}"></i><span>${Math.round(v)} kW</span></div>`).join('');
+ const an=['✓ Meter clocks in sync (drift under 1 minute). This check caught a 5-hour error in the real IIIT-Delhi data.','⚠ Sensors 3-14, 3-15 and 5-07 silent for 2 h. Those zones fall back to their schedule; no actions are sent there.'];
+ if(!S.appr.ahu)an.push('⚠ Floor 3 AHU drawing 27% above its expected load for this weather and occupancy.');
+ Object.keys(S.maint).forEach(f=>an.push(`🔧 Floor ${+f+1} in maintenance mode: commands paused, excluded from savings measurement.`));
+ $('anom').innerHTML=an.map(x=>`<div>${x}</div>`).join('')}
+function rules(){
+ const R=[['Tier 1 · critical rooms','Never. Monitored only'],['Tier 2 · occupied spaces','Facility manager, each action'],['Tier 3 · empty zones, EV, water heating','Facility manager, one tap'],['Repairs and tickets','Maintenance technician'],['DISCOM demand-response events','Energy head']];
+ $('rules').innerHTML=R.map(([a,b])=>`<div class="rule"><span>${a}</span><span>${b}</span></div>`).join('')+
+ `<div class="rule" style="align-items:center"><span><b>Standing rule</b><br><small style="color:var(--mut)">Auto-approve Tier 3 set-backs of empty zones</small></span><button class="btn sm" data-auto aria-pressed="${S.auto}" ${S.role==='fm'?'':'disabled'}>${S.auto?'On':'Off'}</button></div>
+ <p class="cap" style="margin-top:10px">Off by default. Requests nobody answers expire after 30 minutes; nothing runs by default.</p>`}
+function renderAll(){kpis();feed();zones();actions();equip();impactView();dataView();rules();if($('dayChart').clientWidth)dayChart($('dayChart'))}
+function show(v){const R=ROLES[S.role];if(!R.views.includes(v))v=R.home;S.view=v;
+ document.querySelectorAll('#side [data-v]').forEach(b=>b.hidden=!R.views.includes(b.dataset.v));$('roleLine').textContent=R.n+': '+R.d;$('foot').textContent='Signed in as '+R.n+' · Tower A';VIEWS.forEach(([k,n])=>{$('v-'+k).hidden=k!==v;if(k===v)$('vtitle').textContent=n});
+ document.querySelectorAll('#side [data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+ pins($('v-'+v));obs.forEach(o=>o.disconnect());obs.length=0;
+ if(v==='overview')mount('dayChart',dayChart);if(v==='proof')mount('weekChart',weekChart);
+ if(S.tour<0)unpop();if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);window.scrollTo({top:0})}
+
+// ---------- guided tour: follows the pitch deck's story ----------
+const TOUR=[
+ {v:'overview',a:'chartCard',s:'The problem',h:'Fixed schedules, expensive peaks',p:()=>`Tower A runs on timers. At ${hh(60)} it will draw ${Math.round(BASE.tot[60])} kW, inside Delhi’s +20% peak window and well above the 360 kW target.`,pre:()=>{S.role='fm';$('role').value='fm';S.appr={};S.maint={};S.auto=false;S.log=[];S.t=58;$('time').value=58;recalc();calcImp();renderAll()}},
+ {v:'overview',a:'copilotCard',s:'Observe · Detect',h:'NEXUS sees the waste',p:()=>'It reads the meters, occupancy, weather and tariff it already has access to, and the copilot says what it found in plain words.'},
+ {v:'data',a:'archCard',s:'Observe',h:'How data reaches NEXUS',p:()=>'An edge gateway on site reads meters, BMS points and sensors over BACnet, Modbus and MQTT. The AI reads only from the encrypted data platform; it never talks to equipment directly. Approved actions go back through the BMS, only to allow-listed points.'},
+ {v:'data',a:'srcCard',s:'Monitor',h:'Is the data healthy?',p:()=>'Every source shows how often it reports and how complete it is. Silent sensors are flagged and their zones fall back to the normal schedule.'},
+ {v:'zones',a:'zmapCard',s:'Diagnose',h:'Zone by zone',p:()=>`${emptyAt(58)} zones are empty but still cooled (red). The server room (violet) is Tier 1 and will never be touched.`},
+ {v:'zones',a:'guard',s:'Safety first',h:'Hard limits, not targets',p:()=>'Every action is checked against the IMAC comfort band, ISHRAE CO₂ Class B and the tier rules before a person ever sees it.'},
+ {v:'actions',a:'actList',s:'Predict · Optimise · Simulate',h:'Three ranked actions',p:()=>'Six of the nine loop stages are already done. Each action shows its rupee saving and confirms 0 comfort limits broken. Approval is yours.'},
+ {v:'actions',a:'sheet',keep:1,s:'Approve',h:'One tap, on your phone',p:()=>'The request arrives with the copilot’s reasoning and the simulated result. Approving sends setpoints to the BMS; Roll back restores the schedule.',pre:()=>sheet('setback')},
+ {v:'overview',a:'kpis',s:'Act · Measure',h:'Peak under target, comfort intact',p:()=>{return `With the set-back and the load shift approved, energy today falls ${((1-NX.kwh/BASE.kwh)*100).toFixed(0)}%, the peak drops to ${Math.round(NX.peak)} kW and every occupied room stays within 22–26 °C.`},pre:()=>{closeSheet();setAppr('setback',true);setAppr('shift',true)}},
+ {v:'equipment',a:'eqCard',s:'Fault detection',h:'A problem nobody had noticed',p:()=>'Floor 3’s air handler draws 27% more than it should. NEXUS raises a maintenance ticket for approval.'},
+ {v:'equipment',a:'eqCard',s:'Maintenance mode',h:'Repairs without surprises',p:()=>'The technician approves the ticket and switches Floor 3 to maintenance mode. NEXUS stops sending commands there, pauses its alarms and leaves the repair period out of savings measurement.',pre:()=>{S.maint={2:true};setAppr('ahu',true,'Maintenance technician')}},
+ {v:'equipment',a:'eqCard',s:'Post-repair check',h:'Fix verified',p:()=>'When maintenance mode ends, NEXUS compares the unit with its expected load. Floor 3 is back to normal, so the fix is confirmed.',pre:()=>{S.maint={};S.log.unshift(`${hh(S.t)} · Maintenance mode ended on Floor 3; post-repair check passed`);recalc();calcImp();renderAll()}},
+ {v:'actions',a:'rulesCard',s:'Who approves',h:'The right person for each decision',p:()=>'Tier 1 is never touched. The facility manager approves Tier 2 and 3, technicians approve repairs, and the energy head approves DISCOM events. Standing rules are off by default.'},
+ {v:'overview',a:'roleChip',s:'Roles',h:'Different people, different screens',p:()=>'Use “View as” to switch roles. A technician lands on Equipment, the energy head on Annual impact, IT on Data & devices. Each sees only what their job needs.'},
+ {v:'impact',a:'impHero',s:'Impact',h:'One reference building, one year',p:()=>'13.1% less energy, 20% lower peak, ₹26.1 lakh saved, and a move from no BEE star to 1 star. Payback is about 1 year with an existing BMS.'},
+ {v:'proof',a:'proofCard',s:'Proof',h:'Tested on a real Delhi building',p:()=>'On two years of real IIIT-Delhi meter data, the NEXUS baseline trained on 2016 predicted 2017 within ASHRAE limits, and the same levers cut the 2017 bill by 12.6%.'}];
+function tour(i){if(i<0||i>=TOUR.length){S.tour=-1;unpop();closeSheet();return}
+ S.tour=i;const st=TOUR[i];if(st.pre)st.pre();if(!st.keep)closeSheet();if(S.view!==st.v)show(st.v);
+ setTimeout(()=>pop($(st.a),`<div class="st">Step ${i+1} of ${TOUR.length} · ${st.s}</div><h3>${st.h}</h3><p>${st.p()}</p><div class="row"><button class="btn" data-tb ${i?'':'disabled'}>Back</button><button class="btn" data-tx>End</button><button class="btn g" data-tn>${i===TOUR.length-1?'Finish':'Next'}</button></div>`),60)}
+
+// ---------- events ----------
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+ if(b=q('[data-v]')){S.tour=-1;show(b.dataset.v);return}
+ if(b=q('[data-pin]')){const k=b.dataset.pin;pop(b.parentElement,`<h3>${HS[k][0]}</h3><p>${HS[k][1]}</p><div class="row"><button class="btn g" data-tx>Got it</button></div>`);return}
+ if(q('[data-tn]'))return tour(S.tour+1);if(q('[data-tb]'))return tour(S.tour-1);if(q('[data-tx]')){S.tour=-1;unpop();closeSheet();return}
+ if(b=q('[data-open]'))return sheet(b.dataset.open);
+ if(b=q('[data-ap]')){setAppr(b.dataset.ap,true);sheet(b.dataset.ap);return}
+ if(b=q('[data-rb]')){setAppr(b.dataset.rb,false);sheet(b.dataset.rb);return}
+ if(q('[data-close]')||e.target===$('ov')){closeSheet();if(S.tour>=0&&TOUR[S.tour].keep)unpop();return}
+ if(b=q('[data-mt]')){const f=+b.dataset.mt;if(S.maint[f]){delete S.maint[f];const ok=!(f===2&&!S.appr.ahu);S.log.unshift(`${hh(S.t)} · Maintenance mode ended on Floor ${f+1}`);recalc();calcImp();renderAll();toast(ok?`Post-repair check: Floor ${f+1} AHU matches its expected load. Fix verified.`:`Post-repair check: Floor ${f+1} AHU still 27% high. Ticket stays open.`)}else{S.maint[f]=true;S.log.unshift(`${hh(S.t)} · Maintenance mode on, Floor ${f+1}, by ${ROLES[S.role].n}`);recalc();calcImp();renderAll();toast(`Floor ${f+1} in maintenance mode: NEXUS sends no commands there and pauses its alarms.`)}return}
+ if(q('[data-auto]')){S.auto=!S.auto;if(S.auto&&!S.appr.setback)setAppr('setback',true,'standing rule');else renderAll();toast(S.auto?'Standing rule on: empty-zone set-backs are approved automatically and logged.':'Standing rule off: every action waits for a tap.');return}
+ if(b=q('[data-z]')){const i=+b.dataset.z,zn=Z[i],d=NX.zs[S.t][i];pop(b,`<h3>Zone ${zn.id} · Tier ${zn.tier}</h3><p>${ZC[d.st][1]}<br>People: ${d.p}<br>Temperature: ${d.temp==null?'—':d.temp.toFixed(1)+' °C'}<br>CO₂: ${d.co2?Math.round(d.co2)+' ppm (limit 920)':'—'}</p><div class="row"><button class="btn g" data-tx>Close</button></div>`);return}
+ if(!q('#pop')&&S.tour<0)unpop()});
+$('time').addEventListener('input',e=>{S.t=+e.target.value;calcImp();renderAll()});
+$('tourBtn').addEventListener('click',()=>tour(0));
+$('role').addEventListener('change',e=>{S.role=e.target.value;S.tour=-1;unpop();closeSheet();renderAll();show(ROLES[S.role].home);toast('Now viewing as '+ROLES[S.role].n)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.tour=-1;unpop();closeSheet()}});
+addEventListener('resize',()=>{if(!$('pop').hidden&&spotEl)pop(spotEl,$('pop').innerHTML)});
+
+calcImp();renderAll();pins(document);
+const start=location.hash.slice(1);show(VIEWS.some(v=>v[0]===start)?start:'overview');
+}
+</script>
+</body></html>

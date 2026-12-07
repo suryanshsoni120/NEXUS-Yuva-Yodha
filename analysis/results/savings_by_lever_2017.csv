@@ -1,0 +1,6 @@
+lever,kWh_saved,kVAh_saved,kVA_months_reduced,rs_per_year,pct_of_bill
+After-hours scheduling,6363.6,6859.5,0.0,58305.3,2.2
+Occupancy-based ventilation,13702.3,14584.2,0.0,123965.4,4.7
+Power-factor correction to 0.99,0.0,14377.2,0.0,122206.3,4.6
+Peak-demand cap,0.0,0.0,114.2,28560.6,1.1
+Total,20065.9,35820.8,114.2,333037.6,12.6

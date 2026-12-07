@@ -1,0 +1,4 @@
+# raw datasets are not committed
+data/
+*.zip
+__pycache__/
